@@ -1,0 +1,38 @@
+Return every document in the restaurants collection.
+db.restaurants.find({})
+
+Return only the name, borough and cuisine fields for every restaurant. Keep _id.
+Second argument to find() is the projection. 1 means include.
+
+db.restaurants.find({},{name:1,borough:1,cuisine:1})
+
+Return name, borough and cuisine for every restaurant, but drop _id.
+
+ab.restaurants.find({},{name:1,borough:1,cuisine:1,_id:0});
+
+Return each restaurant's name and its address.zipcode only – no _id.
+
+Dotted paths work in projections too, and need quotes.
+db.restaurants.find({},{name:1,"address.zipcode":1,_id:0})
+
+
+Return every field of every restaurant except grades and address.
+db.restaurants.find({},{grades:0,address:0})
+
+Return a single restaurant located in the borough Bronx (not an array – one document).
+db.restaurants.findOne({"borough":"Bronx"})
+
+How many restaurants have price equal to 1? Return the number.
+countDocuments() takes a filter and returns a number.
+db.restaurants.countDocuments({"price":1})
+
+List the distinct borough values present in the collection.
+distinct() takes the field name as a string.
+db.restaurants.distinct("borough")
+
+
+List the distinct cuisines served in Queens.
+distinct() accepts an optional second argument: a filter.
+
+db.restaurants.distinct("cuisines",{borough:"Queens"})
+
