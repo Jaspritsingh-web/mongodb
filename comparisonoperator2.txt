@@ -1,0 +1,63 @@
+These are MongoDB comparison query operators. They are used inside find() to filter documents based on field values.
+
+
++----------+----------------------------------------+-----------------------------+
+| Operator | Meaning                                | Example                     |
++----------+----------------------------------------+-----------------------------+
+| $gt      | Greater than                           | { age: { $gt: 20 } }        |
+| $lt      | Less than                              | { age: { $lt: 20 } }        |
+| $gte     | Greater than or equal                  | { age: { $gte: 20 } }       |
+| $lte     | Less than or equal                     | { age: { $lte: 22 } }       |
+| $ne      | Not equal                              | { age: { $ne: 22 } }        |
+| $in      | Matches any value in an array          | { age: { $in: [18, 22] } }  |
+| $nin     | Matches none of the values in an array | { age: { $nin: [18, 22] } } |
+| $mod     | Matches remainder after division       | { age: { $mod: [2, 0] } }   |
++----------+----------------------------------------+-----------------------------+
+
+
+Find restaurants with more than 50 seats.
+db.restaurants.find({seats:{
+  $gt:50
+}})
+
+Find restaurants whose seats are between 30 and 60 inclusive.
+When you need a range in MongoDB, use:
+
+{
+  fieldName: {
+    $gte: minimumValue,
+    $lte: maximumValue
+  }
+}
+
+db.restaurants.find({seats:{$gte:30,$lte:60}})
+
+
+Find restaurants whose price is not 1.
+db.restaurants.find({price:{$ne:1}})
+
+
+Find restaurants whose cuisine is Indian, Chinese or Japanese.
+db.restaurants.find({cuisine:{$in:["Indian","Chinese","Japanese"]}})
+
+
+Find restaurants that are NOT in Manhattan, Brooklyn or Queens.
+db.restaurants.find({borough:{$nin:["Manhattan","Brooklyn","Queens"]}})
+
+Find restaurants with no more than 20 seats.
+"No more than" is $lte, not $lt.
+
+db.restaurants.find({seats:{$lte:20}})
+
+Find restaurants whose seats count divides evenly by 10 (remainder 0).
+$mod takes [divisor, remainder].
+db.restaurants.find({seats:{$mod:[10,0]}})
+
+Find movies released after 2015 with an imdb.rating of at least 7.5.
+at least means greater than equal to 
+db.movies.find({year:{$gt:2015},"imdb.rating":{$gte:7.5}})
+
+Find products priced under 100 that still have stock (stock greater than 0). Return sku, price and stock without _id.
+Filter on two fields, then project three.
+db.products.find({price:{$lte:100},stock:{$gt:0}},{sku:1,price:1,stock:1,_id:0})
+
