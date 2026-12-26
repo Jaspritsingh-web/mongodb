@@ -1,0 +1,77 @@
+MongoDB Logical Operators: $and, $or, $not
+MongoDB logical operators are used to combine multiple conditions or reverse a condition when querying documents.
+
+There are three important operators to understand:
+1. $and – All conditions must be true.
+2. $or – At least one condition must be true.
+3. $not – Negates a condition.
+
+
+
+Find restaurants in Manhattan whose price is 4, writing the condition with an explicit $and.
+$and takes an array of condition objects.
+
+db.restaurants.find({$and:[{borough:"Manhattan"},{price:4}]})
+
+
+Find restaurants in either Bronx or Staten Island using $or.
+$or takes an array too.
+db.restaurants.find({$or:[{borough:"Bronx"},{borough:"Staten Island"}]})
+
+
+Find restaurants that are in neither Manhattan nor Brooklyn, using $nor.
+$nor = none of these conditions is true.
+db.restaurants.find({$nor:[{borough:"Manhattan"},{borough:"Brooklyn"}]})
+
+Returns documents where a specified field does NOT match the given condition.
+db.collection.find({
+  field: {
+    $not: {
+      operator: value
+    }
+  }
+})
+Find restaurants whose price is NOT greater than 2, using $not.
+db.restaurants.find({price:{$not:{$gt:2}}})
+
+
+
+Find restaurants that are open (isOpen true) AND are either Indian or Italian.
+
+db.restaurants.find({ $and: [
+  { isOpen: true },
+  { $or: [
+    { cuisine: "Indian" },
+    { cuisine: "Italian" }
+  ] }
+] })
+
+Find restaurants that are NOT American and NOT Pizza, OR whose name starts with the letter B.
+db.restaurants.find({
+  $or: [
+    {
+      cuisine: {
+        $nin: ["American", "Pizza"]
+      }
+    },
+    {
+      name: /^B/
+    }
+  ]
+})
+
+$regex	Matches a string pattern
+
+
+Find movies rated R that belong to either the Action or Sci-Fi genre.
+db.movies.find({rated:"R",genres:{$in:["Action","Sci-Fi"]}})
+
+
+
+
+Find restaurants that are closed (isOpen false) or have fewer than 20 seats.
+db.restaurants.find({ $or: [
+  { isOpen: false },
+  { seats: { $lt: 20 } }
+] })
+
