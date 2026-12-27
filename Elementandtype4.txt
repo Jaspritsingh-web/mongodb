@@ -1,0 +1,2 @@
+Find customers that have a newsletter field at all.
+db.customers.find({newsletter:{$exists:true}})
