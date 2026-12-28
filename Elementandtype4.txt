@@ -1,2 +1,28 @@
+
+The $exists operator is used to check whether a particular field exists in a MongoDB document.
+db.collection.find({
+  field: { $exists: true }
+})
+
+
 Find customers that have a newsletter field at all.
 db.customers.find({newsletter:{$exists:true}})
+
+
+Find customers that have no newsletter field.
+db.customers.find({newsletter:{$exists:false}})
+
+Find orders that used a coupon (the coupon field is present).
+db.orders.find({coupon:{$exists:true}})
+
+Find orders where coupon is a string. Return _id and coupon only.
+db.orders.find({coupon:{$type:"string"}},{_id:1,coupon:1})
+
+Find customers whose newsletter is a boolean value.
+db.customers.find({newsletter:{$type:"bool"}})
+
+Find movies where genres is stored as an array.
+db.movies.find({genres:{$type:"array"}})
+
+Confirm every restaurant has a street: find restaurants where address.street does NOT exist.
+db.restaurants.find({"address.street":{$exists:false}})
