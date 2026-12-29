@@ -1,0 +1,35 @@
+$regex – starts with, ends with, contains, case-insensitive.
+
+$regex matches strings against a pattern, so a MongoDB regex query for "starts with", "ends with" or "contains" is a one-liner: { name: /^B/ }, { name: /e$/ }, { name: /Bar/ }. You can write the pattern as a JavaScript literal or as { $regex: "^B", $options: "i" }, where i makes it case-insensitive. The anchors ^ and $ plus the wildcard . cover most needs; everything else is ordinary regular-expression syntax.
+
+Two practical notes. Characters like ., ( and + mean something in a pattern, so escape them with a backslash when you mean them literally. And only patterns anchored at the start (^...) can use an index; a leading wildcard scans every document, which is fine for practice collections and painful at scale.
+
+Find restaurants whose name starts with B.
+db.restaurants.find({name:/^B/})
+
+Find restaurants whose name ends with the letter e.
+db.restaurants.find({name:/e$/})
+
+Find restaurants whose name contains Bar anywhere.
+db.restaurants.find({name:/Bar/})
+
+Find restaurants whose cuisine starts with the letter C. Return name and cuisine without _id.
+db.restaurants.find({cuisine:/^C/},{name:1,cuisine:1,_id:0})
+
+Find restaurants whose address.zipcode starts with 10.
+db.restaurants.find({"address.zipcode":/^10/})
+
+
+Find restaurants whose name contains cafe, ignoring case.
+db.restaurants.find({name:/cafe/i})
+
+
+Find movies whose title contains the word the, ignoring case. Return title only, without _id.
+db.movies.find({title:/the/i},{title:1,_id:0})
+
+Find restaurants whose address.street ends with Ave or Blvd.
+db.restaurants.find({"address.street":/(Ave|Blvd)$/})
+
+
+Find restaurants whose cuisine starts with any of the letters I, J or K.
+db.restaurants.find({cuisine:/[I,J,K]/})
