@@ -1,0 +1,32 @@
+A query returns a cursor, and you shape the result by chaining methods on it: .sort() orders, .limit() caps the count, .skip() drops leading documents. The order you call them in does not matter: MongoDB always sorts first, then skips, then limits. A multi-key sort like { cuisine: 1, name: -1 } orders by the first field and breaks ties with the second; 1 is ascending and -1 descending.
+
+Skip and limit together give you MongoDB pagination: page three of ten rows is .skip(20).limit(10). It works, and every tutorial shows it, but skip still walks past the skipped documents, so deep pages get slower. For large collections the faster pattern is a range query on the sort key ("everything after the last _id I showed") with a limit.
+
+Return all restaurants sorted by name ascending.
+db.restaurants.find({}).sort({name:1})
+
+
+Return all restaurants sorted by name descending.
+db.restaurants.find({}).sort({name:-1})
+
+Sort restaurants by cuisine ascending, and within the same cuisine by borough descending.
+db.restaurants.find({}).sort({cuisine:1,borough:-1})
+
+Return the first 5 Manhattan restaurants ordered by name ascending.
+db.restaurants.find({borough:"Manhattan"},{}).sort({name:1}).limit(5)
+
+
+Return the next 5 Manhattan restaurants by name ascending – that is, skip the first 5.
+db.restaurants.find({borough:"Manhattan"},{}).sort({name:1}).skip(5).limit(5)
+
+Return the 5 highest-rated movies. Show title and imdb.rating only, no _id.
+db.movies.find({},{title:1,"imdb.rating":1,_id:0}).sort({"imdb.rating":-1}).limit(5)
+
+Return the 3 cheapest products, showing name and price only.
+db.products.find({},{name:1,price:1,_id:0}).sort({price:1}).limit(3)
+
+How many restaurants are in Brooklyn?
+db.restaurants.countDocuments({borough:"Brooklyn"})
+
+Return page 2 of all restaurants sorted by seats descending, using a page size of 4.
+db.restaurants.find({}).sort({seats:-1}).skip(4).limit(4)
