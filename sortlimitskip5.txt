@@ -1,6 +1,62 @@
 A query returns a cursor, and you shape the result by chaining methods on it: .sort() orders, .limit() caps the count, .skip() drops leading documents. The order you call them in does not matter: MongoDB always sorts first, then skips, then limits. A multi-key sort like { cuisine: 1, name: -1 } orders by the first field and breaks ties with the second; 1 is ascending and -1 descending.
 
 Skip and limit together give you MongoDB pagination: page three of ten rows is .skip(20).limit(10). It works, and every tutorial shows it, but skip still walks past the skipped documents, so deep pages get slower. For large collections the faster pattern is a range query on the sort key ("everything after the last _id I showed") with a limit.
+orders db example
+{
+  _id: "O1",
+  customerId: "C1",
+  status: "delivered",
+  channel: "web",
+  date: ISODate("2024-01-12T00:00:00.000Z"),
+  items: [
+    { sku: "KB-100", qty: 1, price: 129 },
+    { sku: "MS-200", qty: 2, price: 49.5 }
+  ],
+  total: 228,
+  coupon: "NEW10"
+}
+
+restaurants  schema
+
+{
+  _id: 1,
+  name: "Bombay Spice House",
+  borough: "Manhattan",
+  cuisine: "Indian",
+  price: 3,
+  seats: 60,
+  isOpen: true,
+  address: {
+    building: "412",
+    street: "Lexington Ave",
+    zipcode: "10017",
+    coord: [ -73.9754, 40.7512 ]
+  },
+  
+
+  employee schema 
+
+   10 documents
+{
+  _id: "E1",
+  name: "Root Rajan",
+  title: "CEO",
+  dept: "Exec",
+  salary: 320000,
+  hiredYear: 2011,
+  skills: [ "strategy", "finance" ]
+}
+{
+  _id: "E2",
+  name: "Meera Kapoor",
+  title: "VP Engineering",
+  dept: "Engineering",
+  salary: 245000,
+  hiredYear: 2014,
+  reportsTo: "E1",
+  skills: [ "architecture", "go", "mongodb" ]
+}
+
 
 Return all restaurants sorted by name ascending.
 db.restaurants.find({}).sort({name:1})
@@ -30,3 +86,31 @@ db.restaurants.countDocuments({borough:"Brooklyn"})
 
 Return page 2 of all restaurants sorted by seats descending, using a page size of 4.
 db.restaurants.find({}).sort({seats:-1}).skip(4).limit(4)
+
+
+Find restaurants whose address.zipcode is exactly 10011.
+db.restaurants.find({"address.zipcode":"10011"})
+
+
+Find movies with more than 100000 imdb.votes.
+db.movies.find({"imdb.votes":{$gt:100000}})
+
+Return each restaurant's name and address.street, without _id.
+db.restaurants.find({},{name:1,"address.street":1,_id:0})
+
+Find movies that have won zero awards. Return title and awards only, no _id.
+db.movies.find({"awards.wins":0},{title:1,awards:1,_id:0})
+
+
+Find orders that include the product with sku KB-100.
+db.orders.find({"items.sku":"KB-100"})
+
+Find restaurants on a street containing Ave. Return name, address.street and borough, no _id.
+db.restaurants.find({"address.street":/Ave/},{name:1,"address.street":1,borough:1,_id:0})
+
+
+Find movies with an imdb.rating below 6.5. Return title and imdb.rating only, no _id.
+db.movies.find({"imdb.rating":{$lt:6.5}},{title:1,"imdb.rating":1,_id:0})
+
+Find employees who report to E4. Return name and title without _id.
+db.employees.find({reportsTo:"E4"},{name:1,title:1,_id:0})
